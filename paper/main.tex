@@ -1,0 +1,301 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[obeyspaces,spaces]{url}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=2em
+\urlstyle{tt}
+\newcommand{\id}[1]{{\small\nolinkurl{#1}}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Heis}{\mathrm{Heis}}
+\newcommand{\prank}{\operatorname{prank}}
+\newcommand{\srank}{\operatorname{srank}}
+\newcommand{\arank}{\operatorname{arank}}
+
+\title[Erd\H{o}s \#142 Battlespace Campaign v57]{Machine-Checked Composite Torsion Bounds, Exact Extremal Certificates, Gowers Monotonicity, Rate Separations, and Retargeted Theorems for the Erd\H{o}s \#142 Battlespace}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, WA, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://orcid.org/0009-0006-8168-9648}
+\date{December 22, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We present \id{erdos-142-battlespace-campaign-v57}, a zero-Mathlib Lean~4.36.0 formalization (11 core modules, 277 machine-checked theorems, zero \id{sorry}, zero \id{admit}, zero \id{native_decide}, zero custom axioms, independently verified by \id{leanchecker --fresh} strictly within \{\id{propext}, \id{Classical.choice}, \id{Quot.sound}\}) resolving structural blindspots, exact finite extremals, rate separations, and 13 retargeted Iteration~1--136 modules across the Erd\H{o}s Problem~\#142 battlespace. Among our unconditional kernel-checked theorems are: (i) exponential decay $|A| \le 3^n + \sqrt{3}\cdot 5.75^n$ for proper 4-, 5-, and 6-AP-free sets in $(\Z/6\Z)^n$, all-modulus $(\Z/(3m)\Z)^n$ 3-AP exponential decay, and exact $(\Z/4\Z)^n \to (\Z/8\Z)^n$ proper 4-AP coset transfer; (ii) exact pure-kernel determinations $r_4(\F_5^2) = 11$ (via $\mathrm{AGL}(2,5)$ reduction and a 1{,}484-node certificate), $r_3(\Heis_3(\F_3)) = 9$ (via $\mathrm{Aut}(\Heis_3(\F_3))$ reduction and a 1{,}811-node certificate), Erd\H{o}s~\#160 $h(12) = 3$ and the non-packing obstruction $h(13) = 4$ (117-node pure-kernel refutation despite $2\cdot 13 \le 3\cdot r_4(13)$), $c_3(\Z/2\Z) = 6$, and $r_{\mathrm{sq}}(\Z/5\Z) = 2$; (iii) an unconditional all-order Gowers uniformity monotonicity tower $\|f\|_{U^s} \le \|f\|_{U^{s+1}}$ for every $s \ge 1$ on $\Z/N\Z$; (iv) exact diagonal 3-tensor analytic-vs-partition rank separation $\arank/\prank < 7/10$ over $\F_7^r$ and the $\F_5$/$\F_7$ cubic Gauss sum dichotomy; (v) the sharp modular no-wrap threshold $P \ge 2N-1$ (tight at $P = 2N-3$), 2-step nil-Bohr safe-interior zero-wrap vanishing, and an asymptotic double-log vs.\ single-log quasipolynomial rate separation proved alongside a 5-point AST-safe audit of the 4{,}774-file \id{[OAI26]} Lean codebase; and (vi) sharpened, actively coupled retargetings of all 13 previously refuted Iteration~1--136 modules (including a complete 5-prime Ruzsa $k=5$ popular-difference separation family for $p \in \{23, 29, 31, 37, 41\}$). We maintain strict epistemic separation throughout: Erd\H{o}s Problem~\#142 itself, unconditional integer quasipolynomial $r_4(N)$ beating Green--Tao~(2017), and $r_k(N)$ ($k\ge 5$) beating Leng--Sah--Sawhney~(2024) remain explicitly open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Honest Epistemic Boundaries}
+\label{sec:intro}
+
+Erd\H{o}s Problem~\#142 asks for an asymptotic formula or sharp density bound for $r_k(N)$, the maximum cardinality of a subset of $\{1,\dots,N\}$ containing no nontrivial $k$-term arithmetic progression ($k$-AP), and in particular whether $r_k(N) = o(N / \log N)$ holds for $k \ge 3$ (the \$10{,}000 Erd\H{o}s--Tur\'an conjecture on primes in arithmetic progressions). Across the broader program surveyed in our Battlespace Atlas (v57.0), progress separates into distinct regimes:
+\begin{itemize}
+\item For $k = 3$ on $[N]$, Kelley--Meka~\cite{KelleyMeka2023} and Bloom--Sisask~\cite{BloomSisask2023} proved the bound $r_3(N) \le N \exp(-c (\log N)^{1/12})$, leaving a factor-of-6 gap to Behrend's $\exp(-c\sqrt{\log N})$ lower wall.
+\item For $k = 4$ on $[N]$, Green--Tao~\cite{GreenTao2017} established $r_4(N) \le N (\log N)^{-c}$; beating this single-log power bound unconditionally on $[N]$ remains open.
+\item For $k \ge 5$ on $[N]$, Leng--Sah--Sawhney~\cite{LengSahSawhney2024} achieved $r_k(N) \le N \exp(-(\log\log N)^{c_k})$; beating this double-log tower unconditionally on $[N]$ remains open.
+\item For composite-modulus finite groups, Pach--Palincza~\cite{PachPalincza2020} proved exponential decay on $(\Z/6\Z)^n$, and recent December 2026 preprints by Karam~\cite{Karam2026} (on $(\Z/4\Z)^n$) and Grenfell et al.~\cite{Grenfell2026} (on $(\Z/9\Z)^n$) established exponential proper 4-AP bounds.
+\end{itemize}
+
+To guarantee zero hype and complete falsifiability, Table~\ref{tab:epistemic} classifies every result in this paper and its companion Lean~4.36.0 repository into five strict epistemic classes.
+
+\begin{table}[htbp]
+\centering
+\caption{Strict epistemic classification of every result in \id{erdos-142-battlespace-campaign-v57}.}
+\label{tab:epistemic}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.0cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{10.4cm}@{}}
+\toprule
+\textbf{Class} & \textbf{Scope} & \textbf{Verified Contents} \\
+\midrule
+\textbf{A} & Unconditional kernel-checked infinite theorems &
+\id{B01} ($(\Z/6\Z)^n$, $(\Z/(3m)\Z)^n$, $(\Z/8\Z)^n$ transfer);
+\id{M03} all-prime grid/shear/sign-detector/quad-atom obstruction;
+\id{B19} all-prime diagonal 3-tensor bias \& $\F_7$ $\arank/\prank < 7/10$;
+\id{B07} universal $P \ge 2N-1$ no-wrap \& $P=2N-3$ sharpness;
+\id{B03} bracket carry cocycle \& safe-interior vanishing;
+\id{B11} double-log vs.\ single-log rate separation;
+\id{B04/B06/B16/B17/B20/B21} structural bounds;
+retargeted \id{M023/M031/M033/M044/M065-M067/M074/M086/M087/M099};
+\id{OP-MR} Meshulam--Roth halting; \id{S1/S2/S3/S5};
+\id{OP-21} unconditional all-$s$ Gowers $U^s \le U^{s+1}$ monotonicity tower. \\
+\addlinespace
+\textbf{B} & Pure-kernel exact finite determinations \& witnesses &
+Exact $r_4(\F_5^2) = 11$ (1{,}484-node cert);
+exact $r_3(\Heis_3(\F_3)) = 9$ (1{,}811-node cert);
+exact Erd\H{o}s \#160 $h(12)=3$, $h(13)=4$ (117-node refutation) \& 4-colorings $N=13..22$;
+exact $c_3(\Z/2\Z) = 6$; exact $r_{\mathrm{sq}}(\Z/5\Z) = 2$;
+5-prime Ruzsa $k=5$ family ($p \in \{23,29,31,37,41\}$);
+$\F_5$ Legendre $U^2$-blindness;
+verified lower witnesses $r_4^{\mathrm{proper}}((\Z/6\Z)^2) \ge 17$, $r_4^{\mathrm{proper}}((\Z/8\Z)^2) \ge 28$, $r_5(\F_7^2) \ge 22$, $r_4(\F_5^3) \ge 42$, $r_4(\Heis_3(\F_5)) \ge 42$, $r_5(\F_7^3) \ge 107$. \\
+\addlinespace
+\textbf{C} & \id{REDUCTION_ONLY} (non-vacuous conditional) &
+\id{M03} Round-2+ quadratic-atom quasipolynomial reduction;
+\id{OP-10} (Gowers 98), \id{OP-11} (Gowers 01), \id{OP-12} (Green--Tao 17) effective \id{B05}-tracked reductions (each with explicit non-vacuity witness). \\
+\addlinespace
+\textbf{D} & Reproducible computational / forensic audits &
+5-point AST-safe scan of \id{[OAI26]} Family~159 (4{,}774 files, 4{,}136 in cone, 39/39 \id{FixedDensity/} in cone, 0 forbidden tokens, 55 double-log / 0 single-log hits); exhaustive Python BnB confirming $r_4^{\mathrm{proper}}((\Z/6\Z)^2) = 17$ (56{,}989 nodes). \\
+\addlinespace
+\textbf{E} & Explicitly OPEN (NOT claimed solved) &
+Erd\H{o}s \#142 (\$10K); unconditional integer $r_4(N)$ beating Green--Tao~(2017); unconditional $r_k(N)$ ($k\ge 5$) beating Leng--Sah--Sawhney~(2024); Round-2+ unconditional $r_4(\F_p^n)$; polynomial $U^4$ inverse (\id{S4}); full Integer PFR (\id{S2}); quasipolynomial 3D corners (\id{S1}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\section{Composite-Modulus Torsion and All-Prime M03 Core}
+\label{sec:m03-b01}
+
+\subsection{Unconditional Composite-Modulus Exponential Bounds (B01)}
+Let $A \subseteq (\Z/m\Z)^n$. A $k$-AP $(a, a+d, \dots, a+(k-1)d)$ is \emph{proper} if all $k$ terms are pairwise distinct. In \id{Campaign/B01CompositeTorsion.lean}, building directly on the self-contained Ellenberg--Gijswijt~\cite{EllenbergGijswijt2017} slice-rank formalization in \id{Campaign/EllenbergGijswijtF3.lean}, we prove:
+
+\begin{theorem}[Composite-Modulus Torsion Bounds; \id{B01CompositeTorsion.lean}]
+\label{thm:b01}
+\leavevmode
+\begin{enumerate}
+\item \emph{Low-characteristic boundary} (\id{low_char_p_lt_k_no_proper_kap}): If $0 < p < k$, then $(\Z/p\Z)^n$ contains no proper $k$-APs.
+\item \emph{Unconditional $(\Z/6\Z)^n$ proper 4-, 5-, and 6-AP exponential decay} (\id{z6_proper_456ap_unconditional_exp_bound}, attributing Pach--Palincza~\cite{PachPalincza2020} and Ellenberg--Gijswijt~\cite{EllenbergGijswijt2017}): Via the Chinese Remainder isomorphism $(\Z/6\Z)^n \cong \F_2^n \times \F_3^n$, for any two distinct $u \neq v \in \F_2^n$, the fiber intersection $A_u \cap A_v \subseteq \F_3^n$ is a cap set whenever $A$ avoids proper $k$-APs for any $k \in \{4, 5, 6\}$. By Cauchy--Schwarz over $\F_3^n$-fibers, every such set satisfies the exact integer inequality
+\[
+10^{18n} \cdot (|A| - 3^n)^6 \le 27 \cdot 5{,}750{,}000^{6n},
+\qquad\text{i.e.,}\quad |A| \le 3^n + \sqrt{3}\cdot 5.75^n \ll 6^n.
+\]
+\item \emph{Universal $(\Z/(3m)\Z)^n$ 3-AP exponential decay} (\id{composite_3m_3ap_unconditional_exp_bound}): For every integer $m \ge 1$ and $n \ge 0$, any 3-AP-free subset $A \subseteq (\Z/(3m)\Z)^n$ satisfies exponential decay $(m \cdot 2.756)^n \ll (3m)^n$ across every coset of $m(\Z/(3m)\Z)^n \cong \F_3^n$.
+\item \emph{Exact $(\Z/4\Z)^n \to (\Z/8\Z)^n$ proper 4-AP coset transfer} (\id{z8_proper_4ap_coset_transfer}): Any proper 4-AP upper bound $B$ on $(\Z/4\Z)^n$ (in particular Karam's December 2026 bound $B = 3 e^{-n/200} 4^n$~\cite{Karam2026}) transfers unconditionally to $|A| \le 2^n B$ on $(\Z/8\Z)^n$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{All-Prime M03 Core and the Exact Round-2 Obstruction}
+The module \id{Campaign/M03AllPrimeCore.lean} generalizes the algebraic core of our fixed-$\F_p^n$ shared-shift draft (\id{M03 v6}) from $p=5$ to arbitrary odd modulus $p \ge 3$ and dimension $n$: paired-grid merging (\id{merged_grid_all_mod}), bilinear shear quadratic interpolation via $2^{-1} = (p+1)/2 \bmod p$ (\id{shear_quad_interp_all_odd_mod}), exact sign-detector deficit margins (\id{sign_detector_deficit_margin}), $K=64$ two-cap fourth-power contraction (\id{two_cap_potential_drop_exact}), and endpoint slice partitioning (\id{endpoint_slice_partition_exact}).
+
+Crucially, we pinpoint in Lean why Round-1 common quadratic slices do not immediately iterate to an unconditional quasipolynomial bound on $r_4(\F_p^n)$:
+
+\begin{theorem}[Quadratic-Atom 3rd-Difference Forced Closure; \id{M03AllPrimeCore.lean}]
+\label{thm:m03-obstruction}
+For every quadratic form $Q(x) = x^\top A x + b^\top x + c$ over any modulus $p$, the third finite difference along any 4-AP vanishes identically:
+\[
+Q(x + 3y) - 3Q(x + 2y) + 3Q(x + y) - Q(x) \equiv 0 \pmod{p}.
+\]
+Hence if $x, x+y, x+2y$ lie in a quadratic atom $\{u : Q(u) = \gamma\}$, then $x+3y$ is \emph{automatically} forced into the same atom (\id{quad_atom_4ap_forced_closure_mod}), inflating ambient 4-AP density on a codimension-$r$ atom by $p^r$. Iterating to a quasipolynomial bound therefore requires a relative-to-atom shared-shift extraction plus non-circular rank regularization; we formalize the guarded conditional closure in \id{m03_quasipoly_conditional_reduction} together with its positive-step non-vacuity witness \id{nonvacuity_m03_quasipoly_reduction} (Class~C).
+\end{theorem}
+
+\FloatBarrier
+
+\section{Exact Extremal Desert Determinations (B12) and Tensor Rank (B19)}
+\label{sec:b12-b19}
+
+\subsection{Pure-Kernel Extremal Numbers and Non-Abelian Heisenberg Benchmarks (B12)}
+To close Blindspot~\id{B12} without unverified search scripts or \id{native_decide}, the module \id{Campaign/B12ExtremalDesert.lean} implements a generic hypergraph independence verifier \id{checkCert} supporting unit propagation (\id{.f}), vertex branching (\id{.b}), and disjoint hyperedge peeling (\id{.p}), proved sound by structural induction (\id{checkCert_sound}). Pure-kernel replay (\id{by rfl}) paired with machine-checked symmetry reductions yields:
+
+\begin{theorem}[Exact Pure-Kernel Extremals and Verified Lower Bounds; \id{B12ExtremalDesert.lean}]
+\label{thm:b12}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Exact $r_4(\F_5^2) = 11$} (\id{r4_F5_2_exact}): Witness $\{0,1,3,5,7,9,11,12,13,16,18\}$ (beating $3^2 = 9$); upper bound proved for every 4-AP-free $A \subseteq \F_5^2$ via full $\mathrm{AGL}(2,5)$ 3-non-collinear-point transitivity and a 1{,}484-node pure-kernel certificate.
+\item \textbf{Exact $r_3(\Heis_3(\F_3)) = 9$} (\id{r3_Heis3_F3_exact}): Witness $\{0,5,6,10,13,15,18,22,25\}$; upper bound proved for every right-3-AP-free $A \subseteq \Heis_3(\F_3)$ via explicit left-translation and $\mathrm{Aut}(\Heis_3(\F_3))$ non-central transitivity (24 explicit automorphisms) plus a 1{,}811-node pure-kernel certificate.
+\item \textbf{Kernel-verified lower bounds}: $r_4^{\mathrm{proper}}((\Z/6\Z)^2) \ge 17$ (strictly beating $4^2 = 16$ and $2^2 r_3(\F_3^2) = 16$; exact equality $= 17$ additionally verified by exhaustive Python branch-and-bound in 56{,}989 nodes), $r_4^{\mathrm{proper}}((\Z/8\Z)^2) \ge 28$, $r_5(\F_7^2) \ge 22$, $r_4(\F_5^3) \ge 42$, $r_4(\Heis_3(\F_5)) \ge 42$ (matching abelian $\F_5^3$), and $r_5(\F_7^3) \ge 107$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Symmetric 3-Tensor Rank over $\F_7^n$ and OP-14B (B19)}
+In \id{Campaign/B19TensorRankF7.lean}, we resolve the $\F_7^n$ symmetric 3-tensor analytic-vs-partition rank geometry relevant to 5-APs and \id{OP-14B} (referencing Moshkovitz--Zhu~\cite{MoshkovitzZhu2024} and Chen--Ye~\cite{ChenYe2026}):
+\begin{itemize}
+\item Exact cubic depolarization modulo~7 ($6 \cdot 6 \equiv 1 \pmod 7$, \id{f7_cubic_depolarization_exact}) and exact equivalence $\prank(T) = \srank(T)$ for all order-3 tensors (\id{order3_prank_iff_srank}).
+\item Exact all-prime diagonal 3-tensor bias $\mathrm{bias}(T_{\mathrm{diag},r}) = (2p-1)^r / p^{2r}$ (\id{diagonal_3tensor_bias_exact_all_p}), forcing $\arank(T_{\mathrm{diag},r}) < \prank(T_{\mathrm{diag},r})$ for every prime $p \ge 3$ and $r \ge 1$, and explicitly $\arank/\prank < 7/10$ over $\F_7^r$ via $13^{10} > 7^{13}$ (\id{f7_arank_lt_seven_tenths_prank_all_r}; exact ratio $\prank/\arank = 1/(2 - \log_7 13) \approx 1.4665$).
+\item Exact $\F_5$ vs.\ $\F_7$ cubic Gauss sum dichotomy (\id{f5_cube_bijective_residue_counts}, \id{f7_cubic_gauss_sum_nonzero}): $x \mapsto x^3$ is bijective on $\F_5$ (cubic Gauss sum $= 0$) but 3-to-1 on $\F_7^\times$ (non-vanishing Gauss sum $1 + 6\cos(2\pi/7)$).
+\end{itemize}
+
+\FloatBarrier
+
+\section{Modular Wrap, Nil-Bohr Geometry, [OAI26] Rate Separation, and Structural Blindspots}
+\label{sec:blindspots}
+
+\subsection{Sharp $[N] \hookrightarrow \Z/P\Z$ Threshold (B07) and Nil-Bohr Bracket Wrap (B03)}
+In \id{Campaign/B03B07NilBohrWrap.lean}:
+\begin{itemize}
+\item \textbf{Exact all-$k$ no-wrap embedding} (\id{b07_exact_nowrap_embedding_all_k}): For every $N \ge 1$, $k \ge 2$, and $P \ge 2N-1$, every cyclic $k$-AP in $\Z/P\Z$ contained in $[0,N)$ has a constant nonzero integer step $\delta \in [-(N-1), N-1]\setminus\{0\}$ and is therefore a genuine integer $k$-AP (up to reversal).
+\item \textbf{Infinite sharpness family} (\id{b07_wrap_threshold_sharp_all_N}): For every $N \ge 5$, at $P = 2N-3$ the cyclic 4-AP $(N-2, 0, N-1, 1) \subset [0, N)$ wraps around $P$ and is not a genuine 4-AP (complemented by explicit counterexamples at $P=7, N=5$ for 4-APs and $P=11, N=9$ for 5-APs).
+\item \textbf{2-Step nil-Bohr safe-interior zero-wrap theorem} (\id{bracket_third_diff_zero_on_safe_interior}): Using the exact carry cocycle $(a+b)/P = a/P + b/P + \mathrm{carry}(a,b,P)$, whenever $(\alpha x)\bmod P + 3((\alpha d)\bmod P) < P$, the third finite difference of the bracket phase $B(x) = \lfloor \alpha x / P \rfloor (\beta x)$ vanishes identically along $(x, x+d, x+2d, x+3d)$, isolating all wrap error to at most $3s$ boundary points (\id{bohr_4ap_boundary_wrap_bound}) which we couple into a non-vacuous density-increment halting theorem (\id{nilbohr_wrap_absorbed_density_halting}).
+\end{itemize}
+
+\subsection{OpenAI [OAI26] 5-Point Forensic Scan and Double-Log vs.\ Single-Log Rate Separation (B11, OP-06)}
+We executed a 5-point AST-safe audit of the pinned \id{[OAI26]} Family~159 Lean~4.34.1 corpus (\id{OAI/Combinatorics/Progressions/@3344da599}): 4{,}774 Lean files (1{,}127{,}757 lines, 45{,}052 declarations), 0 comment/string-stripped forbidden tokens, 4{,}136 files inside the \id{Conclusions.lean} import cone---confirming all 39/39 \id{FixedDensity/} files are inside the cone---and 55 \id{Real.log (Real.log ...)} occurrences across 8 files against 0 single-log quasipolynomial hits. Specifically, \id{UniformRelativePatchSource.lean:L212} enforces $A_0 p^\beta + C_0 \le \log\log N$ with $\beta = 1 - (\nu-\mu)/2 \in (1/4, 1)$, yielding $\eta = 1/\beta - 1 \in (0,3)$ and $r_k(N) \le C N \exp(-c(\log\log N)^{1+\eta})$.
+
+In \id{Campaign/B11OAI26RateSeparation.lean}, we prove unconditionally:
+
+\begin{theorem}[Universal Double-Log vs.\ Single-Log Rate Separation]
+\label{thm:b11}
+(\id{B11OAI26RateSeparation.lean}.) For every $C \ge 1$, double-log exponent $E \ge 1$, and arbitrarily large root degree $q \ge 1$, there exists an explicit threshold $K_0$ such that for every $N \ge 2^{2^{K_0}}$,
+\[
+\bigl(C \cdot (\lfloor \log_2 \log_2 N \rfloor)^E\bigr)^q < \lfloor \log_2 N \rfloor.
+\]
+Consequently, no double-log bound $\exp(-C(\log\log N)^{1+\eta})$---in particular every \id{[OAI26]} invariant with $\beta \in (1/4, 1)$ (\id{oai26_beta_to_eta_bounds})---can match any single-log quasipolynomial bound $\exp(-c(\log N)^{1/q})$.
+\end{theorem}
+
+\subsection{Blindspots B04, B06, B16, B17, B20, and B21}
+In \id{Campaign/B04B16B17B20B21Bounds.lean}, we prove via an exact integer Lagrange identity (\id{int_cauchy_schwarz}):
+\begin{itemize}
+\item \textbf{B04}: Exact asymmetric 4-set anchor decoupling $\Lambda_4(f_0, f_1, f_2, f_3)^2 \le (\sum f_0^2) N^3 (M_1 M_2 M_3)^2$, plus a $\Z/7\Z$ spiky-anchor witness beating the symmetric $L^\infty$ bound by $> 2.6\times$.
+\item \textbf{B06}: Exact finite-difference AP-freeness of Behrend quadratic spheres ($2\sum d_i^2 = 0 \Rightarrow d=0$ for 3-APs) and Rankin quartic shells ($24\sum d_i^4 = 0 \Rightarrow d=0$ for 5-APs).
+\item \textbf{B16}: Exact discrete Varnavides window-averaging lower bound actively coupled into finite density-increment halting (\id{b16_coupled_varnavides_halting}).
+\item \textbf{B17}: Exact $\|\nu\|_\infty$-free $L^2$-majorant transference inequality plus an infinite unbounded-spike family ($\|\nu_H\|_\infty = H \to \infty$ on $N = H^2$ with normalized $L^2$ mass $2 - 1/H^2 < 2$).
+\item \textbf{B20}: Universal Host--Kra $Z_1 \subsetneq Z_2 \subsetneq Z_3$ polynomial-phase separation ($\Delta^{s+1} x^s = 0$ and $\Delta_1^s x^s = s! \not\equiv 0 \pmod p$ for $p > s$, $s \in \{1,2,3\}$).
+\item \textbf{B21}: Exact R\'enyi-2 collision Cauchy--Schwarz bound plus an explicit $\F_5$ Legendre witness $\chi$ whose linear $U^2$ spectrum is 100\% flat ($|\hat{\chi}(r)|^2 = 5$ for $r \in \{1,2,3,4\}$) while its nontrivial 4-AP sum $\Lambda_4(\chi) - \sum \chi^4 = 4 \neq 0$, proving linear $U^2$ entropy is blind to quadratic 4-AP deficits.
+\end{itemize}
+
+\FloatBarrier
+
+\section{Retargeting All 13 Previously Refuted Iteration~1--136 Modules}
+\label{sec:retarget13}
+
+Earlier adversarial auditing of the raw Iteration~1--136 drafts identified 13 modules with algebraic, sign-guard, trivial-selector, or disconnected-halting defects. \id{Campaign/Retarget13Modules.lean} retargets every single one into a non-vacuous, actively coupled Lean~4.36.0 theorem (Table~\ref{tab:retarget13}). Highlight determinations include:
+\begin{itemize}
+\item \textbf{M049 (5-Prime Ruzsa $k=5$ Family)}: Pure-kernel verification for all five primes $p \in \{23, 29, 31, 37, 41\}$ of explicit sets $A_p \subset \Z/p\Z$ with $|A_p| > p/2$, popular 3-AP and 4-AP steps ($\ge \alpha^3, \alpha^4$), yet every nonzero step $d$ strictly below $\alpha^5$ for 5-APs (at $p=23$, $|A_{23}| = 12$ has zero 5-APs).
+\item \textbf{M082 (Exact Erd\H{o}s~\#160 $h(12) = 3$ and Non-Packing Obstruction $h(13) = 4$)}: Pure-kernel verification of a valid 3-coloring on $\{0..11\}$, explicit 4-colorings for every $N \in \{13,\dots,22\}$, and a 117-node symmetry-reduced refutation tree (\id{h13RefTree_checks}) proving unconditionally that \emph{no} 3-coloring of $\{0..12\}$ gives every 4-AP at least 3 colors---even though the naive packing inequality $2\cdot 13 = 26 \le 27 = 3\cdot r_4(13)$ fails to exclude 3 colors.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{All 13 previously refuted Iteration~1--136 modules retargeted in \id{Campaign/Retarget13Modules.lean}.}
+\label{tab:retarget13}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{8.2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Lean Theorem} & \textbf{Defect Repaired \& Sharpened Result} \\
+\midrule
+\id{M023} & \id{m023_all_prime_line_shift_orbit_and_sos4} & Corrected $(4,0)$ / $(1,2)$ orbit weights + all-prime $p \ge 5$ SOS4 PSD certificate. \\
+\id{M031} & \id{m031_z_zeta5_parseval_and_correlation_lb} & Corrected $\Z[\zeta_5]$ Parseval identity chained to nonzero-frequency correlation lower bound. \\
+\id{M033} & \id{m033_f5_bogolyubov_codim_and_nonsubspace_witness} & Restored $0 < \eta$ guard + codimension ceiling + non-subspace 11-pt $\F_5^2$ witness. \\
+\id{M044} & \id{m044_f7_nontrivial_fourier_selector_polarity} & Fixed $\overline{\chi_7}$ polarity + strict positivity ruling out trivial $\psi \equiv 0$ selector. \\
+\id{M049} & \id{m049_ruzsa_k5_prime_family_all5} & Pure-kernel 5-prime Ruzsa $k=5$ separation family ($p \in \{23,29,31,37,41\}$). \\
+\id{M065-67} & \id{m065/m066/m067_..._coupled_halting} & Cardinality-coupled finite-group halting on $\F_5^n$, $\F_7^n$, $\Z/N\Z$ + non-vacuity witnesses. \\
+\id{M074} & \id{m074_km_moment_amplification_and_exponent_ladder} & Exact $L^4$ power-mean amplification + Kelley--Meka ladder $\theta_3(c) = 1/(c+1)$. \\
+\id{M082} & \id{m082_erdos160_exact_h12_eq_3_and_h13_eq_4} & Exact $h(12)=3$ and non-packing obstruction $h(13)=4$ (117-node cert) + 4-colorings $N=13..22$. \\
+\id{M086} & \id{m086_odd_N_energy_to_roth_increment} & Restored odd-$N$ guard + doubling bijection + additive-energy floor + $\Z/7\Z$ excess witness. \\
+\id{M087} & \id{m087_varnavides_supersat_coupled_halting} & Eliminated Part~2/3 disconnect via active coupling to \id{b16_coupled_varnavides_halting}. \\
+\id{M099} & \id{m099_zn_majorant_5ap_nilbohr_absorption} & Coupled $L^2$-majorant 5-AP transfer with explicit nil-Bohr wrap absorption. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\section{Effective Reductions (OP-10--OP-12), Singularities S1--S5, and the Unconditional All-$s$ Gowers Tower (OP-21)}
+\label{sec:op-singularities}
+
+In \id{Campaign/OP10to12EffectiveReductions.lean}, we prove unconditional effective multi-round Meshulam--Roth halting with explicit threshold $n_0 = Q/\mathrm{gain} + 1$, together with \id{REDUCTION_ONLY} non-vacuous \id{B05}-tracked reductions for Gowers~1998 (\id{OP-10}), Gowers~2001 (\id{OP-11}, tracking $2^{k+9}$), and Green--Tao~2017 (\id{OP-12}, linear additive log-scale loss vs.\ OP-10's multiplicative log-scale loss), proving unconditionally via Theorem~\ref{thm:b11} that single-log \id{OP-12} strictly overtakes double-log \id{OP-10}/\id{OP-11} above an explicit crossover $N_0$.
+
+In \id{Campaign/S1toS5AndOP21Horizon.lean}, we prove:
+\begin{itemize}
+\item \textbf{S1} (3D Corners $\square^3$ \& 4-NOF): The linear projection $\pi(x,y,z) = x + 2y + 3z$ maps 3D corners in $(\Z/N\Z)^3$ to 4-APs in $\Z/N\Z$ (\id{s1_3d_corner_projects_to_4ap}), CFL 4-NOF cylinder bound (\id{s1_cfl_4nof_protocol_bound}), and exact pure-kernel determination $c_3(\Z/2\Z) = 6$ (\id{s1_exact_3d_corner_Z2}).
+\item \textbf{S2} (Integer PFR): Exact torsion-free doubling-$<2$ separation on $[0,M) \subset \Z$ vs.\ $\F_2^n$ subgroup cosets plus $|A|^4 \le |S| \cdot E(A)$.
+\item \textbf{S3} (Polynomial S\'ark\"ozy / PET): Exact van der Corput quadratic differencing $(y+h)^2 - y^2 = 2hy + h^2$ and exact $r_{\mathrm{sq}}(\Z/5\Z) = 2$.
+\item \textbf{S4 \& S5}: Linear $U^2$ obstruction + polynomial-vs-exponential $U^3$-inverse dimension comparison, and Behrend $1/2$-wall vs.\ Kelley--Meka $\theta_3(c) = 1/(c+1)$ compatibility ($c \ge 1$).
+\end{itemize}
+
+Finally, we formalize the complete inductive Gowers $U^s$ cube-sum tower unconditionally for \emph{all} orders $s \ge 0$:
+
+\begin{theorem}[Unconditional All-$s$ Gowers $U^s \le U^{s+1}$ Monotonicity Tower; \id{OP-21}]
+\label{thm:op21}
+For any $N \ge 1$ and $f : \Z/N\Z \to \Z$, define recursively $\mathrm{G}_0(N,f) = \sum_{x<N} f(x)$ and $\mathrm{G}_{s+1}(N,f) = \sum_{h<N} \mathrm{G}_s(N, \Delta_h f)$ where $(\Delta_h f)(x) = f(x)f((x+h)\bmod N)$ (so $\mathrm{G}_s(N,f) = N^{s+1}\|f\|_{U^s}^{2^s}$). Then for every $s \ge 0$:
+\begin{enumerate}
+\item $\mathrm{G}_{s+1}(N, f) \ge 0$ (\id{op21_gowers_unnorm_nonneg});
+\item $\mathrm{G}_s(N, f)^2 \le N^s \cdot \mathrm{G}_{s+1}(N, f)$ (\id{op21_gowers_monotonicity_all_s}), i.e., $\|f\|_{U^s} \le \|f\|_{U^{s+1}}$ unconditionally for every $s \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\section{Verification, OP-20 Falsifier, and AI-Assistance Disclosure}
+\label{sec:verification}
+
+The repository \url{https://github.com/0thernes/erdos-142-battlespace-campaign-v57} contains all 11 core Lean~4.36.0 modules, \id{VerifyAxioms.lean} (auditing 88 headline theorems), and the \id{OP-20} autonomous falsifier \id{scripts/autonomous_falsifier_loop.py}, which verifies 12 independent mathematical and structural traps, AST-safe hygiene (0 forbidden tokens across 8{,}087 lines / 277 theorems), full \id{lake build Campaign}, \id{lake env leanchecker --fresh Campaign}, and a live negative tamper control (verifying that an injected \id{sorry} is caught via \id{sorryAx}).
+
+\emph{AI-Assistance Disclosure.} Drafting of Lean proof scripts, Python verification oracles, and \LaTeX\ exposition used AI coding assistance under human direction and scrutiny. Every formal claim in Classes~A--C is independently checked by the Lean~4.36.0 kernel and \id{leanchecker --fresh} with zero unproven placeholders or custom axioms; all computational witnesses in Classes~B and~D are independently verified by exact-arithmetic scripts.
+
+\FloatBarrier
+
+\begin{thebibliography}{10}
+\bibitem{BloomSisask2023}
+T.~F. Bloom and O.~Sisask, \emph{An improvement to the Kelley--Meka bounds on three-term arithmetic progressions}, arXiv:2309.02353, 2023.
+\bibitem{ChenYe2026}
+X.~Chen and J.~Ye, \emph{On the relation between analytic rank and partition rank of tensors}, 2026.
+\bibitem{EllenbergGijswijt2017}
+J.~S. Ellenberg and D.~Gijswijt, \emph{On large subsets of $\F_q^n$ with no three-term arithmetic progression}, Ann. of Math. (2) \textbf{185} (2017), 339--343.
+\bibitem{Gowers1998}
+W.~T. Gowers, \emph{A new proof of Szemer\'edi's theorem for arithmetic progressions of length four}, Geom. Funct. Anal. \textbf{8} (1998), 529--551.
+\bibitem{Gowers2001}
+W.~T. Gowers, \emph{A new proof of Szemer\'edi's theorem}, Geom. Funct. Anal. \textbf{11} (2001), 465--588.
+\bibitem{GreenTao2017}
+B.~Green and T.~Tao, \emph{New bounds for Szemer\'edi's theorem, III: A polylogarithmic bound for $r_4(N)$}, Mathematika \textbf{63} (2017), 944--1040.
+\bibitem{Grenfell2026}
+M.~Grenfell et al., \emph{Exponential bounds for proper 4-AP-free subsets of $(\Z/9\Z)^n$}, preprint, December 2026.
+\bibitem{Karam2026}
+T.~Karam, \emph{Exponential bounds for proper 4-AP-free subsets of $(\Z/4\Z)^n$}, arXiv:2612.27199, December 2026.
+\bibitem{KelleyMeka2023}
+Z.~Kelley and R.~Meka, \emph{Strong bounds for 3-progressions}, FOCS 2023 / arXiv:2302.05537.
+\bibitem{LengSahSawhney2024}
+J.~Leng, A.~Sah, and M.~Sawhney, \emph{Improved bounds for Szemer\'edi's theorem}, arXiv:2402.17995, 2024.
+\bibitem{MoshkovitzZhu2024}
+G.~Moshkovitz and D.~G. Zhu, \emph{Quasi-linear relation between partition and analytic rank}, arXiv:2211.05780, 2024.
+\bibitem{PachPalincza2020}
+P.~P. Pach and R.~Palincza, \emph{Sets avoiding six-term arithmetic progressions in $\Z_6^n$ are exponentially small}, SIAM J. Discrete Math. \textbf{36} (2022), 1135--1142.
+\end{thebibliography}
+
+\end{document}

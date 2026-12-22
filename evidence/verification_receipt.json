@@ -1,0 +1,127 @@
+{
+  "suite": "erdos-142-battlespace-campaign-v57",
+  "traps": {
+    "trap_01_b07_modular_wrap": {
+      "status": "PASS",
+      "checked_N_range": "5..40",
+      "elapsed_s": 0.012
+    },
+    "trap_02_m049_ruzsa_k5": {
+      "status": "PASS",
+      "primes": {
+        "23": {
+          "card": 12,
+          "m3": 5,
+          "m4": 2,
+          "m5": 0
+        },
+        "29": {
+          "card": 15,
+          "m3": 6,
+          "m4": 3,
+          "m5": 1
+        },
+        "31": {
+          "card": 16,
+          "m3": 6,
+          "m4": 3,
+          "m5": 1
+        },
+        "37": {
+          "card": 19,
+          "m3": 6,
+          "m4": 3,
+          "m5": 1
+        },
+        "41": {
+          "card": 21,
+          "m3": 7,
+          "m4": 4,
+          "m5": 1
+        }
+      },
+      "elapsed_s": 0.003
+    },
+    "trap_03_m082_erdos160": {
+      "status": "PASS",
+      "h12": 3,
+      "h13": 4,
+      "verified_4colorings_up_to": 22,
+      "elapsed_s": 0.0
+    },
+    "trap_04_b21_u2_blindness": {
+      "status": "PASS",
+      "flat_U2_norm_sq": 5,
+      "lambda4": 8,
+      "nontrivial_4ap_bias": 4,
+      "elapsed_s": 0.0
+    },
+    "trap_05_b19_tensor_rank_f7": {
+      "status": "PASS",
+      "f7_bias1": "13/49",
+      "f7_prank_over_arank": 1.466541,
+      "elapsed_s": 0.0
+    },
+    "trap_06_b12_extremals": {
+      "status": "PASS",
+      "r4_F5_2": 11,
+      "r3_Heis3_F3": 9,
+      "r4_Z6_2": 17,
+      "r4_Z8_2_lb": 28,
+      "r5_F7_2_lb": 22,
+      "r4_F5_3_lb": 42,
+      "r4_Heis3_F5_lb": 42,
+      "elapsed_s": 0.012
+    },
+    "trap_07_b01_composite_torsion": {
+      "status": "PASS",
+      "z6_base_lt_6": true,
+      "elapsed_s": 0.0
+    },
+    "trap_08_m03_all_prime_shear_and_quad_atom": {
+      "status": "PASS",
+      "primes_checked": [
+        3,
+        5,
+        7,
+        11,
+        13
+      ],
+      "elapsed_s": 0.001
+    },
+    "trap_09_b11_rate_separation": {
+      "status": "PASS",
+      "single_log_dominates_double_log": true,
+      "elapsed_s": 0.0
+    },
+    "trap_10_s1_s3_op21_gowers": {
+      "status": "PASS",
+      "gowers_cube_sums_Z7": [
+        7,
+        49,
+        1763,
+        438001,
+        8934499059
+      ],
+      "elapsed_s": 0.001
+    },
+    "trap_11_ast_hygiene": {
+      "status": "PASS",
+      "lean_files": 13,
+      "total_lines": 8087,
+      "total_theorems": 277,
+      "violations": 0,
+      "elapsed_s": 0.066
+    },
+    "trap_12_lean_build_axioms_leanchecker_and_tamper": {
+      "status": "PASS",
+      "lake_build_s": 1.26,
+      "audited_headline_theorems": 88,
+      "allowed_axioms_only": true,
+      "leanchecker_fresh_s": 117.49,
+      "negative_tamper_caught": true,
+      "elapsed_s": 122.726
+    }
+  },
+  "all_passed": true
+}

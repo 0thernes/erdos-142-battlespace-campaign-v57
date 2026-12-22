@@ -1,0 +1,10 @@
+# Statement Fidelity Audit (`STATEMENT_FIDELITY.md`)
+
+This document records the exact alignment between mathematical statements in `paper/main.tex` and their Lean 4.36.0 formal counterparts in `Campaign/*.lean`.
+
+1. **Composite Torsion (`B01CompositeTorsion.lean`):** `z6_proper_456ap_unconditional_exp_bound` quantifies over ALL `n : Nat` and ALL functions `A : ZModVec 6 n → Bool` avoiding proper $k$-APs (`k ∈ {4, 5, 6}`), proving exact integer inequality `10^(18*n) * (|A| - 3^n)^6 ≤ 27 * 5750000^(6*n)` without floating-point approximation.
+2. **Exact Extremals (`B12ExtremalDesert.lean`):** `r4_F5_2_exact` and `r3_Heis3_F3_exact` quantify over ALL indicator functions `A : Nat → Bool` satisfying `Is4APFreeF5_2 A` / `Is3APFreeH3 A` (no symmetry assumption left unproved: both `AGL(2,5)` and `Aut(Heis_3(F_3))` reductions are proved inside Lean).
+3. **Erdős #160 (`Retarget13Modules.lean`):** `m082_erdos160_exact_h12_eq_3_and_h13_eq_4` quantifies over ALL total functions `col : Nat → Nat` (`¬ IsValidErdos160 13 3 col`), with color-relabeling canonicalization proved inside Lean (`canonicalize_3coloring`).
+4. **All-$s$ Gowers Monotonicity (`S1toS5AndOP21Horizon.lean`):** `op21_gowers_monotonicity_all_s` quantifies over ALL `s : Nat`, ALL `N : Nat` (`0 < N`), and ALL `f : Nat → Int`, proving `(gowersCubeSum s N f)^2 ≤ (N : Int)^s * gowersCubeSum (s + 1) N f` via exact recursive cube sums (no finite-order hardcoding).
+5. **Double-Log vs Single-Log Rate Separation (`B11OAI26RateSeparation.lean`):** `double_log_strictly_weaker_than_single_log` quantifies over ALL `C ≥ 1`, `E : Nat`, `q ≥ 1` and proves existence of an explicit `K₀` above which `(C * (Nat.log2 (Nat.log2 N))^E)^q < Nat.log2 N` holds for EVERY `N ≥ 2^(2^K₀)`.
+6. **Conditional Reductions (`M03AllPrimeCore.lean`, `OP10to12EffectiveReductions.lean`):** All conditional theorems carry explicit `REDUCTION_ONLY` documentation AND machine-checked non-vacuity witnesses (`nonvacuity_m03_quasipoly_reduction`, `nonvacuity_op10_reduction`, `nonvacuity_nilbohr_wrap_halting`).

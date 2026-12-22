@@ -1,0 +1,42 @@
+name: Lean 4.36.0 Kernel & OP-20 Falsifier CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4.36.0 toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+          TOOLCHAIN=$(cat lean-toolchain | tr -d '\r\n')
+          "$HOME/.elan/bin/elan" toolchain install "$TOOLCHAIN"
+          "$HOME/.elan/bin/elan" default "$TOOLCHAIN"
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run full OP-20 Autonomous Falsifier, Lean Build, Axiom Audit, leanchecker --fresh & Tamper Control
+        run: |
+          python3 scripts/autonomous_falsifier_loop.py
+
+      - name: Verify zero forbidden tokens across repository Lean sources
+        run: |
+          python3 -c "
+          from pathlib import Path
+          import scripts.autonomous_falsifier_loop as f
+          r = f.trap_11_ast_hygiene()
+          print('Hygiene check:', r)
+          assert r['violations'] == 0
+          "

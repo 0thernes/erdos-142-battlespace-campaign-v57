@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "Erdős #142 Battlespace Campaign v57: Machine-Checked Composite Torsion Bounds, Exact Extremal Certificates, Gowers Monotonicity, Rate Separations, and 13 Retargeted Iteration 1–136 Theorems"
+message: "If you use this Lean 4.36.0 formalization, exact extremal certificates, or monograph, please cite it as below."
+type: software
+authors:
+  - family-names: Donahue
+    given-names: Alexander Stephen
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    email: "0_0@0thernes.art"
+repository-code: "https://github.com/0thernes/erdos-142-battlespace-campaign-v57"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-22"
+keywords:
+  - erdos-142
+  - arithmetic-progressions
+  - szemeredy-theorem
+  - gowers-uniformity-norms
+  - slice-rank
+  - lean4
+  - formal-verification
