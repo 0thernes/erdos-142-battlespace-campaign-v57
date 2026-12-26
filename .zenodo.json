@@ -1,0 +1,37 @@
+{
+  "title": "Unconditional Composite-Torsion Decay, Pure-Kernel Extremal Certificates, All-Order Gowers Monotonicity, and Retargeted Theorems for the Erdos Problem #142 Battlespace Campaign (v57.0)",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-22",
+  "version": "1.0.0",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Donahue, Alexander Stephen",
+      "affiliation": "Independent Researcher, Spokane, Washington, USA",
+      "orcid": "0009-0006-8168-9648"
+    }
+  ],
+  "description": "Zero-Mathlib Lean 4.36.0 campaign suite (11 core modules, 8,087 lines, 277 theorems, 88 audited headline theorems strictly in [propext, Classical.choice, Quot.sound], independent leanchecker --fresh exit 0, 12-trap OP-20 autonomous falsifier + live sorry tamper control) establishing: (1) unconditional exponential decay for proper 4-, 5-, and 6-AP-free subsets of (Z/6Z)^n, universal 3-AP decay in (Z/(3m)Z)^n, and exact (Z/4Z)^n -> (Z/8Z)^n coset transfer; (2) pure-kernel exact extremals r_4(F_5^2) = 11 (1,484-node cert), r_3(Heis_3(F_3)) = 9 (1,811-node cert), exact Erdos #160 h(12) = 3 and non-packing obstruction h(13) = 4 (117-node cert), plus verified lower bounds r_4^proper((Z/6Z)^2) >= 17 (exact = 17 via Python BnB), r_4^proper((Z/8Z)^2) >= 28, r_4(F_5^3) >= 42, r_4(Heis_3(F_5)) >= 42, r_5(F_7^2) >= 22, r_5(F_7^3) >= 107; (3) unconditional all-order Gowers U^s <= U^{s+1} monotonicity tower ((G_s)^2 <= N^s * G_{s+1} for all s >= 0, N >= 1); (4) exact F_7^r cubic tensor ratio arank/prank < 7/10, exact all-k P >= 2N - 1 no-wrap threshold (sharp at P = 2N - 3), safe-interior nil-Bohr 3rd-difference vanishing, and M03 quadratic-atom forced-closure obstruction; (5) a 5-point AST-safe audit of OpenAI [OAI26] Family 159 (4,774 files, 39/39 FixedDensity/ in cone, 55 double-log / 0 single-log hits) paired with unconditional double-log vs single-log quasipolynomial rate separation; and (6) sharpened, non-vacuous retargeted theorems for all 13 previously refuted Iteration 1-136 modules (including a 5-prime Ruzsa k=5 family). AI-assisted independent research; not externally peer reviewed. Erdős Problem #142 remains open.",
+  "keywords": [
+    "Erdős Problem #142",
+    "progression-free sets",
+    "additive combinatorics",
+    "Lean 4",
+    "formal verification",
+    "0thernes 0TH-2026-067"
+  ],
+  "notes": "Master Research Archive ID: 0TH-2026-067 (https://github.com/0thernes/0thernes-research-archive). Independent research preprint; not externally peer reviewed; AI-assisted under human direction.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/0thernes/erdos-142-battlespace-campaign-v57/releases/tag/v1.0.0",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://archive.softwareheritage.org/swh:1:rev:553551f1ac98ee1f777f0345c4d4c60b858f4491",
+      "relation": "isIdenticalTo",
+      "resource_type": "software"
+    }
+  ]
+}
